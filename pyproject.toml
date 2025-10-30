@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "parssh"
+version = "0.1.0"
+description = "Parallel SSH runner with vtysh support"
+readme = "README.md"
+authors = [{ name = "Your Name" }]
+requires-python = ">=3.8"
+license = { text = "MIT" }
+keywords = ["ssh", "parallel", "vtysh", "networking", "frr"]
+
+[project.scripts]
+parssh = "script:main"
+
+[tool.setuptools]
+py-modules = ["script"]
