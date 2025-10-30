@@ -31,6 +31,24 @@ python3 -m pip install --user /home/thatguy/Projects/python-setup-script
 
 After installing, run `parssh --help`.
 
+### Bash version
+
+You can also use the Bash script directly without installing Python package:
+
+```bash
+chmod +x /home/thatguy/Projects/python-setup-script/parssh.sh
+/home/thatguy/Projects/python-setup-script/parssh.sh --help
+```
+
+Example (vtysh):
+
+```bash
+/home/thatguy/Projects/python-setup-script/parssh.sh \
+  -t vm1 -t vm2 --user frr \
+  --vtysh --vtysh-sudo --vtysh-config --vtysh-write \
+  --command-file /home/thatguy/Projects/python-setup-script/vtysh.cmds
+```
+
 ### Quick start
 
 Run two commands on two hosts in parallel:
@@ -79,6 +97,20 @@ parssh \
   --command-file /home/thatguy/Projects/python-setup-script/vtysh.cmds
 ```
 
+- Using a native vtysh script on the remote with `-f`:
+
+```bash
+parssh \
+  -t vm1 -t vm2 --user frr \
+  --vtysh --vtysh-sudo \
+  --vtysh-file /etc/frr/my-config.script
+```
+
+Notes for `--vtysh-file`:
+
+- The file path must exist on the remote hosts.
+- Mutually exclusive with `--command`, `--command-file`, `--vtysh-config`, and `--vtysh-write`.
+
 ### Options
 
 - `-t, --target`: SSH target `user@host` or `host` (repeat for multiple). At least two required.
@@ -90,6 +122,11 @@ parssh \
 - `--timeout`: Per-host timeout in seconds.
 - `--strict-host-key-checking`: `accept-new` (default), `yes`, or `no`.
 - `--max-parallel`: Max concurrent SSH sessions (default: number of targets).
+- `--targets-file`: File with targets (one per line; `#` comments allowed).
+- `--dry-run`: Print planned SSH/vtysh commands and exit.
+- `--json`: Print a JSON summary at the end with per-host results.
+- `--stop-on-first-failure`: Attempt to cancel remaining hosts when one fails.
+- `--retry N` / `--retry-delay S`: Retry failed hosts up to N times with delay S.
 
 vtysh-specific:
 
@@ -97,6 +134,7 @@ vtysh-specific:
 - `--vtysh-sudo`: Run `sudo -n vtysh` remotely.
 - `--vtysh-config`: Prepend `configure terminal`.
 - `--vtysh-write`: Append `write memory`.
+- `--vtysh-file`: Run `vtysh -f <remote-file>` on the targets.
 
 ### Output and exit codes
 
@@ -128,6 +166,25 @@ parssh \
   -t user@vm1 -t user@vm2 \
   --port 2222 \
   -c "echo hello"
+```
+
+Dry run with targets file and JSON:
+
+```bash
+parssh \
+  --targets-file /home/thatguy/Projects/python-setup-script/targets.txt \
+  --vtysh --vtysh-sudo --vtysh-config \
+  --command-file /home/thatguy/Projects/python-setup-script/vtysh.cmds \
+  --dry-run --json
+```
+
+Stop on first failure and retry up to 2 times:
+
+```bash
+parssh \
+  -t vm1 -t vm2 -t vm3 --user frr \
+  --vtysh --vtysh-sudo --vtysh-file /etc/frr/my-config.script \
+  --stop-on-first-failure --retry 2 --retry-delay 3
 ```
 
 ### License
